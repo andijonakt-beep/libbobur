@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Onlayn Viktorina</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    background: #fff;
+    width: 95%;
+    max-width: 600px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    margin-top: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #4facfe;
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00c6ff;
+}
+
+.timer {
+    text-align: right;
+    font-weight: bold;
+    color: #ff3d3d;
+}
+
+.question {
+    font-size: 18px;
+    margin: 15px 0;
+}
+
+.option {
+    background: #f1f1f1;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: #e0f0ff;
+}
+
+.result {
+    text-align: center;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+    <h1>?? Mustaqilligimizning ishonchli qalqonlari</h1>
+    <input type="text" id="username" placeholder="Ismingizni kiriting">
+    <button onclick="startQuiz()">Viktorinani boshlash</button>
+</div>
+
+<div class="container" id="quizScreen" style="display:none;">
+    <div class="timer" id="timer">03:00</div>
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+</div>
+
+<div class="container" id="resultScreen" style="display:none;">
+    <h1>?? Natija</h1>
+    <div class="result" id="resultText"></div>
+    <button onclick="location.reload()">Viktorinani qayta boshlang</button>
+</div>
+
+<script>
+const questions = [
+ {q:"Vatan himoyachilari kuni O?zbekistonda qachon nishonlanadi?", o:["9 may","14 yanvar","1 sentyabr"], a:1},
+ {q:"O?zbekiston Respublikasi Qurolli Kuchlari qachon tashkil etilgan?", o:["1992 yil 14 yanvar","1991 yil 1 sentyabr","1993 yil 8 dekabr"], a:0},
+ {q:"Vatan himoyachisining asosiy burchi nima?", o:["Vatanni himoya qilish","Faqat sport bilan shug?ullanish","Faqat ta?lim olish"], a:0},
+ {q:"Qurolli Kuchlar tarkibiga qaysi tuzilma kiradi?", o:["Soliq qo?mitasi","Milliy gvardiya","Bank tizimi"], a:1},
+ {q:"Qurolli Kuchlarning Oliy Bosh qo?mondoni kim?", o:["Bosh vazir","Prezident","Mudofaa vaziri"], a:1},
+ {q:"Vatan himoyachilari kuni kimlarga bag?ishlanadi?", o:["Sportchilarga","Harbiy xizmatchilarga","O?qituvchilarga"], a:1},
+ {q:"Harbiy xizmat yoshlar uchun nimaga xizmat qiladi?", o:["Intizom va vatanparvarlik","Dam olishga","Sayohatga"], a:0},
+ {q:"O?zbekiston bayrog?ida nechta rang mavjud?", o:["2 ta","3 ta","4 ta"], a:2},
+ {q:"Vatanga sadoqat nima?", o:["Yurtni sevish va himoya qilish","Qoidalarga rioya qilish","Bayramlarda ishtirok"], a:0},
+ {q:"Eng muhim fazilat qaysi?", o:["Jasorat va mas?uliyat","Befarqlik","Dangallik"], a:0},
+ {q:"Vatan himoyasi nima uchun muhim?", o:["Sport uchun","Bayram uchun","Mamlakat tinchligi uchun"], a:2},
+ {q:"14 yanvar qaysi bayram?", o:["Konstitutsiya kuni","Vatan himoyachilari kuni","Mustaqillik kuni"], a:1}
+];
+
+let current = 0;
+let correct = 0;
+let time = 180;
+let timer;
+
+function startQuiz() {
+    const name = document.getElementById("username").value.trim();
+    if(!name){ alert("Ismingizni kiriting"); return; }
+
+    document.getElementById("startScreen").style.display="none";
+    document.getElementById("quizScreen").style.display="block";
+
+    timer = setInterval(() => {
+        time--;
+        document.getElementById("timer").innerText =
+            Math.floor(time/60).toString().padStart(2,'0') + ":" +
+            (time%60).toString().padStart(2,'0');
+        if(time<=0) finish();
+    },1000);
+
+    showQuestion();
+}
+
+function showQuestion() {
+    if(current >= questions.length) return finish();
+    const q = questions[current];
+    document.getElementById("question").innerText = q.q;
+    const optDiv = document.getElementById("options");
+    optDiv.innerHTML="";
+    q.o.forEach((opt,i)=>{
+        const d=document.createElement("div");
+        d.className="option";
+        d.innerText=opt;
+        d.onclick=()=>answer(i);
+        optDiv.appendChild(d);
+    });
+}
+
+function answer(i){
+    if(i === questions[current].a) correct++;
+    current++;
+    showQuestion();
+}
+
+function finish(){
+    clearInterval(timer);
+    document.getElementById("quizScreen").style.display="none";
+    document.getElementById("resultScreen").style.display="block";
+    document.getElementById("resultText").innerHTML =
+        `Ishtirokchi: <b>${document.getElementById("username").value}</b><br>
+         To‘g‘ri javoblar: <b>${correct} / ${questions.length}</b><br>
+         Sarflangan vaqt: <b>${180-time} soniya</b>`;
+}
+</script>
+
+</body>
+</html>
